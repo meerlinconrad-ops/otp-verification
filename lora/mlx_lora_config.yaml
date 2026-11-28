@@ -1,0 +1,27 @@
+# Apple Silicon (M1/M2/M3/M4 Max 64GB) LoRA Post-Training Config for `mlx-lm`
+# Trains a specialized Lean 4 Formal Verification + C-to-Rust Security Migration adapter.
+#
+# Run:
+#   pip install mlx-lm
+#   bash lora/train_mlx_lora.sh
+
+model: "mlx-community/Qwen2.5-Coder-14B-Instruct-4bit"
+train: true
+data: "lora/data"
+fine_tune_type: "lora"
+num_layers: 16
+batch_size: 2
+iters: 300
+val_batches: 10
+learning_rate: 1.0e-4
+steps_per_report: 10
+steps_per_eval: 50
+save_every: 100
+max_seq_length: 4096
+grad_checkpoint: true
+adapter_path: "lora/adapters/lean4-rust-crypto-v1"
+lora_parameters:
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  scale: 2.0

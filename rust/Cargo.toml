@@ -1,0 +1,11 @@
+[package]
+name = "otp-verified"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Formally specified One-Time Pad & Encrypt-then-MAC in memory-safe Rust, corresponding to Lean 4 proofs."
+repository = "https://github.com/meerlinconrad-ops/otp-verification"
+keywords = ["cryptography", "formal-verification", "lean4", "security", "constant-time"]
+categories = ["cryptography"]
+
+[dependencies]

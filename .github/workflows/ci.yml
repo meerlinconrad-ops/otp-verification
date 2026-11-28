@@ -1,0 +1,36 @@
+name: CI — Rust Safety & LoRA Dataset
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  rust-verify:
+    name: Rust Tests, Clippy & Docs
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: cargo test --verbose
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo doc --no-deps
+
+  lora-dataset:
+    name: LoRA Dataset Extraction & Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m py_compile scripts/extract_lora_dataset.py scripts/local_lean_loop.py lora/train_trl_lora.py
+      - run: python3 scripts/extract_lora_dataset.py
+      - run: python3 scripts/extract_lora_dataset.py --validate

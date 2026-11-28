@@ -1,0 +1,18 @@
+name: Lean 4 Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  lean4-verify:
+    name: Lean 4 Formal Verification (Mathlib)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build-args: "OtpVerification OtpAttacks StreamCipher"
