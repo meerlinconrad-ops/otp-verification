@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT / "src"
 C_LEGACY = ROOT / "c-legacy" / "otp_vulnerable.c"
 RUST_LIB = ROOT / "rust" / "src" / "lib.rs"
+DNS_ROOT = ROOT.parent / "verified-dns-rs"
 OUT_DIR = ROOT / "lora" / "data"
 
 SYSTEM_LEAN = (
@@ -42,13 +43,20 @@ DECL_RE = re.compile(
 )
 
 
-def extract_lean_pairs() -> list[dict]:
+def strip_lean_comments(text: str) -> str:
+    text = re.sub(r"/-[\s\S]*?-/", "", text)
+    return re.sub(r"--[^\n]*", "", text)
+
+
+def extract_lean_pairs_from_dir(src_dir: Path, label_prefix: str) -> list[dict]:
     records: list[dict] = []
-    for lean_file in sorted(SRC_DIR.glob("*.lean")):
+    if not src_dir.exists():
+        return records
+    for lean_file in sorted(src_dir.glob("*.lean")):
         if lean_file.name == "Main.lean":
             continue
         text = lean_file.read_text(encoding="utf-8")
-        if re.search(r"\bsorry\b", text):
+        if re.search(r"\bsorry\b", strip_lean_comments(text)):
             raise ValueError(f"Refusing to extract dataset: `{lean_file.name}` contains `sorry`.")
 
         for match in DECL_RE.finditer(text):
@@ -58,7 +66,7 @@ def extract_lean_pairs() -> list[dict]:
             if not body.strip():
                 continue
 
-            prompt_parts = [f"File: `src/{lean_file.name}`"]
+            prompt_parts = [f"File: `{label_prefix}/{lean_file.name}`"]
             if doc:
                 prompt_parts.append(doc)
             prompt_parts.append(
@@ -77,13 +85,19 @@ def extract_lean_pairs() -> list[dict]:
     return records
 
 
+def extract_lean_pairs() -> list[dict]:
+    records = extract_lean_pairs_from_dir(SRC_DIR, "src")
+    records.extend(extract_lean_pairs_from_dir(DNS_ROOT / "src", "verified-dns-rs/src"))
+    return records
+
+
 def extract_migration_pairs() -> list[dict]:
     if not C_LEGACY.exists() or not RUST_LIB.exists():
         return []
     c_code = C_LEGACY.read_text(encoding="utf-8").strip()
     rust_code = RUST_LIB.read_text(encoding="utf-8").strip()
 
-    return [
+    pairs = [
         {
             "messages": [
                 {"role": "system", "content": SYSTEM_RUST},
@@ -124,6 +138,28 @@ def extract_migration_pairs() -> list[dict]:
             ]
         },
     ]
+
+    dns_c = DNS_ROOT / "c-legacy" / "dns_vulnerable.c"
+    dns_rs = DNS_ROOT / "rust" / "src" / "lib.rs"
+    if dns_c.exists() and dns_rs.exists():
+        pairs.append(
+            {
+                "messages": [
+                    {"role": "system", "content": SYSTEM_RUST},
+                    {
+                        "role": "user",
+                        "content": (
+                            "Migrate this vulnerable C RFC 1035 DNS wire-format name parser to "
+                            "`#![forbid(unsafe_code)]` Rust, eliminating CWE-835 (compression pointer "
+                            "infinite loops), CWE-125 (out-of-bounds reads), and CWE-120 (buffer overflow):\n\n```c\n"
+                            f"{dns_c.read_text(encoding='utf-8').strip()}\n```"
+                        ),
+                    },
+                    {"role": "assistant", "content": f"```rust\n{dns_rs.read_text(encoding='utf-8').strip()}\n```"},
+                ]
+            }
+        )
+    return pairs
 
 
 def write_jsonl(path: Path, rows: list[dict]) -> None:
