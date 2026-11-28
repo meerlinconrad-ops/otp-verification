@@ -76,9 +76,7 @@ impl<const L: usize> OneTimeKey<L> {
 
 impl<const L: usize> Drop for OneTimeKey<L> {
     fn drop(&mut self) {
-        for b in &mut self.bytes {
-            *b = 0;
-        }
+        self.bytes.fill(0);
         // Prevent the compiler from optimizing away the dead store.
         black_box(&self.bytes);
     }
@@ -123,9 +121,7 @@ impl SimpleKeyedMac {
 
 impl Drop for SimpleKeyedMac {
     fn drop(&mut self) {
-        for b in &mut self.key {
-            *b = 0;
-        }
+        self.key.fill(0);
         black_box(&self.key);
     }
 }
