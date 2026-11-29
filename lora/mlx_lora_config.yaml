@@ -2,26 +2,27 @@
 # Trains a specialized Lean 4 Formal Verification + C-to-Rust Security Migration adapter.
 #
 # Run:
-#   pip install mlx-lm
 #   bash lora/train_mlx_lora.sh
+#
+# Tip: For overnight 14B/32B runs on 64GB Apple Silicon, switch `model` to
+#   `mlx-community/Qwen2.5-Coder-14B-Instruct-4bit` or `mlx-community/Qwen2.5-Coder-32B-Instruct-4bit`.
 
-model: "mlx-community/Qwen2.5-Coder-14B-Instruct-4bit"
+model: "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit"
 train: true
 data: "lora/data"
 fine_tune_type: "lora"
 num_layers: 16
 batch_size: 2
-iters: 300
-val_batches: 10
+iters: 100
+val_batches: 3
 learning_rate: 1.0e-4
 steps_per_report: 10
-steps_per_eval: 50
-save_every: 100
-max_seq_length: 4096
+steps_per_eval: 25
+save_every: 50
+max_seq_length: 2048
 grad_checkpoint: true
 adapter_path: "lora/adapters/lean4-rust-crypto-v1"
 lora_parameters:
   rank: 16
-  alpha: 32
   dropout: 0.05
   scale: 2.0
