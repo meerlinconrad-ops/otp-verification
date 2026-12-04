@@ -12,7 +12,7 @@ jobs:
     name: Lean 4 Formal Verification (Mathlib)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: leanprover/lean-action@v1
         with:
           build-args: "OtpVerification OtpAttacks StreamCipher"

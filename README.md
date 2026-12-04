@@ -1,11 +1,20 @@
 # 🔐 `otp-verification` — Formally Verified Cryptography (Lean 4) + Memory-Safe Rust Migration + Local-AI LoRA Flywheel
 
 [![CI](https://github.com/meerlinconrad-ops/otp-verification/actions/workflows/ci.yml/badge.svg)](https://github.com/meerlinconrad-ops/otp-verification/actions/workflows/ci.yml)
+[![Live WASM Playground](https://img.shields.io/badge/Live_Demo-WASM_Crypto_Playground-38bdf8.svg)](https://meerlinconrad-ops.github.io/otp-verification/)
 [![Lean 4](https://img.shields.io/badge/Lean-4.35.0-blue.svg)](https://lean-lang.org/)
 [![Rust](https://img.shields.io/badge/Rust-forbid(unsafe__code)-orange.svg)](https://www.rust-lang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **Machine-checked cryptographic proofs in Lean 4, translated into `#![forbid(unsafe_code)]` Rust that enforces security invariants at compile time — paired with a local-AI proof-search & LoRA post-training pipeline.**
+> **Machine-checked cryptographic proofs in Lean 4, translated into `#![forbid(unsafe_code)]` Rust that enforces security invariants at compile time — paired with a local-AI proof-search & LoRA post-training pipeline and a [Live Rust-to-WASM Browser Playground](https://meerlinconrad-ops.github.io/otp-verification/).**
+
+---
+
+## 🌐 Live Browser Crypto Playground (Rust → WebAssembly)
+
+Test **Two-Time Pad Key-Reuse Attacks (`CWE-323`)** and **Bit-Flipping Malleability vs. Constant-Time Encrypt-then-MAC (`CWE-208`)** directly in your browser using the compiled `otp-verified` Rust crate:
+
+👉 **[Launch `otp-verification` Live WASM Playground](https://meerlinconrad-ops.github.io/otp-verification/)**
 
 ---
 

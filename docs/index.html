@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>otp-verification — Live Lean 4 + Rust WebAssembly Crypto Playground</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #121826;
+      --border: #1f293d;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 2.25rem 1.25rem 4rem; }
+    header { margin-bottom: 1.75rem; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--accent);
+    }
+    h1 { margin: 0 0 0.55rem; font-size: clamp(1.7rem, 3.5vw, 2.35rem); letter-spacing: -0.02em; }
+    .sub { color: var(--muted); max-width: 76ch; margin: 0; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+    @media (min-width: 860px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .card h2 { margin: 0 0 0.75rem; font-size: 1.05rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 0.6rem 0 0.25rem; }
+    input[type="text"] {
+      width: 100%;
+      background: #090d14;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.7rem;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+    }
+    button {
+      background: #1a2335;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.48rem 0.85rem;
+      font-size: 0.84rem;
+      cursor: pointer;
+      margin-top: 0.75rem;
+    }
+    button:hover { border-color: var(--accent); background: #212d44; }
+    button.primary { background: var(--accent); color: #06101c; border-color: var(--accent); font-weight: 600; }
+    .out {
+      margin-top: 0.85rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 0.85rem;
+      border-radius: 10px;
+      background: #090d14;
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .ok { border-color: rgba(34, 197, 94, 0.5); color: #bbf7d0; }
+    .err { border-color: rgba(239, 68, 68, 0.55); color: #fecaca; }
+    .theorem { margin-top: 0.65rem; font-family: var(--mono); font-size: 0.78rem; color: var(--accent); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    footer { margin-top: 2rem; color: var(--muted); font-size: 0.85rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge-row">
+        <span class="badge">Lean 4.35.0 + Mathlib • 0 sorry</span>
+        <span class="badge">Rust #![forbid(unsafe_code)]</span>
+        <span class="badge">Affine Single-Use Keys + Constant-Time MAC</span>
+        <span class="badge" id="wasm-status">Loading otp_verified.wasm…</span>
+      </div>
+      <h1>otp-verification — Live Cryptographic Security Playground</h1>
+      <p class="sub">
+        Experiment live in your browser with the compiled <strong><code>otp-verified</code> Rust crate (WebAssembly)</strong>
+        mirroring machine-checked Lean 4 theorems for <strong>Two-Time Pad Key Reuse (CWE-323)</strong> and
+        <strong>Bit-Flipping Malleability vs. Encrypt-then-MAC (CWE-208)</strong>.
+      </p>
+    </header>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>🔑 Lab 1: Two-Time Pad Attack (<code>CWE-323</code>)</h2>
+        <p style="font-size: 0.85rem; color: var(--muted); margin: 0 0 0.5rem;">
+          Encrypting two 32-byte messages under the same key leaks <code>c1 ⊕ c2 = m1 ⊕ m2</code>. Knowing <code>m1</code> recovers <code>m2</code> with zero knowledge of the key.
+        </p>
+        <label for="ttp-m1">Message 1 (Known Plaintext, up to 32 bytes)</label>
+        <input id="ttp-m1" type="text" maxlength="32" value="TRANSFER $100 TO ALICE ACCOUNT  " />
+        <label for="ttp-m2">Message 2 (Secret Plaintext, up to 32 bytes)</label>
+        <input id="ttp-m2" type="text" maxlength="32" value="LAUNCH CODE: OMEGA-9941-VERIFIED" />
+        <label for="ttp-k">Shared 32-Byte Key (Reused Twice)</label>
+        <input id="ttp-k" type="text" maxlength="32" value="super-secret-reused-one-time-pad" />
+        <button class="primary" id="ttp-btn">Run Two-Time Pad Attack (Live WASM)</button>
+        <div id="ttp-out" class="out err">Waiting for WASM…</div>
+        <div class="theorem">
+          Lean 4: <code>OtpAttacks.two_time_pad_kpa</code> · Rust defense: <code>OneTimeKey::encrypt(self)</code> moves key (compile error on reuse!)
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🛡️ Lab 2: Malleability vs. Encrypt-then-MAC</h2>
+        <p style="font-size: 0.85rem; color: var(--muted); margin: 0 0 0.5rem;">
+          Unauthenticated OTP lets an attacker flip ciphertext bits (<code>c ⊕ Δ</code>) into any target plaintext.
+          <code>decrypt_then_verify</code> blocks tampering via constant-time <code>ct_eq</code>.
+        </p>
+        <label for="etm-msg">Original Authenticated Message (32 bytes)</label>
+        <input id="etm-msg" type="text" maxlength="32" value="PAY $100 TO BOB                 " />
+        <label for="etm-forged">Attacker Target Plaintext (computes Δ = msg ⊕ target)</label>
+        <input id="etm-forged" type="text" maxlength="32" value="PAY $999 TO EVE                 " />
+        <label for="etm-k">Single-Use 32-Byte Key</label>
+        <input id="etm-k" type="text" maxlength="32" value="single-use-affine-key-32-bytes!!" />
+        <button class="primary" id="etm-btn">Test Bit-Flip Forgery (Live WASM)</button>
+        <div id="etm-out" class="out ok">Waiting for WASM…</div>
+        <div class="theorem">
+          Lean 4: <code>StreamCipher.etm_rejects_invalid_tag</code> · Rust defense: <code>ct_eq</code> (CWE-208) + <code>Drop</code> zeroize (CWE-244)
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div>
+        Source: <a href="https://github.com/meerlinconrad-ops/otp-verification" target="_blank" rel="noreferrer">github.com/meerlinconrad-ops/otp-verification</a>
+        • <a href="https://meerlinconrad-ops.github.io/" target="_blank" rel="noreferrer">Portfolio Hub</a>
+        • <a href="https://github.com/meerlinconrad-ops/otp-verification/releases/tag/v0.2.0" target="_blank" rel="noreferrer">MLX LoRA v0.2.0 Release</a>
+      </div>
+      <div>Built with Lean 4 + Rust + WebAssembly (0 JS dependencies)</div>
+    </footer>
+  </div>
+
+  <script>
+    let wasm = null;
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+
+    function writeBlock(ptr, text) {
+      const buf = new Uint8Array(32);
+      const raw = enc.encode(text);
+      buf.set(raw.slice(0, 32));
+      new Uint8Array(wasm.memory.buffer, ptr, 32).set(buf);
+      return buf;
+    }
+
+    function runTwoTimePad() {
+      if (!wasm) return;
+      writeBlock(wasm.in_a_ptr(), document.getElementById("ttp-m1").value);
+      writeBlock(wasm.in_b_ptr(), document.getElementById("ttp-m2").value);
+      writeBlock(wasm.key_ptr(), document.getElementById("ttp-k").value);
+
+      const n = wasm.run_two_time_pad_wasm();
+      const data = JSON.parse(dec.decode(new Uint8Array(wasm.memory.buffer, wasm.output_ptr(), n)));
+
+      const out = document.getElementById("ttp-out");
+      out.className = "out err";
+      out.textContent =
+        `c1 = ${data.c1_hex.slice(0, 47)}...\n` +
+        `c2 = ${data.c2_hex.slice(0, 47)}...\n` +
+        `c1 ⊕ c2 (key cancelled!) = ${data.leak_hex.slice(0, 47)}...\n\n` +
+        `💥 KPA Recovered m2 without key: "${data.recovered_utf8}" (exact match: ${data.matches_m2})\n\n` +
+        `🦀 Safe Rust Compile-Time Guard:\n` +
+        `error[E0382]: use of moved value: \`key\` (OneTimeKey<32> is !Copy, !Clone)`;
+    }
+
+    function runEtmLab() {
+      if (!wasm) return;
+      const msgBytes = writeBlock(wasm.in_a_ptr(), document.getElementById("etm-msg").value);
+      writeBlock(wasm.key_ptr(), document.getElementById("etm-k").value);
+
+      const targetRaw = enc.encode(document.getElementById("etm-forged").value);
+      const targetBytes = new Uint8Array(32);
+      targetBytes.set(targetRaw.slice(0, 32));
+      const delta = new Uint8Array(32);
+      for (let i = 0; i < 32; i++) delta[i] = msgBytes[i] ^ targetBytes[i];
+      new Uint8Array(wasm.memory.buffer, wasm.delta_ptr(), 32).set(delta);
+
+      const n = wasm.run_etm_tamper_wasm();
+      const data = JSON.parse(dec.decode(new Uint8Array(wasm.memory.buffer, wasm.output_ptr(), n)));
+
+      const out = document.getElementById("etm-out");
+      out.className = data.etm_forged_rejected ? "out ok" : "out err";
+      out.textContent =
+        `Ciphertext: ${data.ct_hex.slice(0, 47)}...\n` +
+        `MAC Tag:    ${data.tag_hex}\n\n` +
+        `☠️ Unauthenticated OTP (ct ⊕ Δ) decrypted to:\n   "${data.unauth_forged_utf8}"\n\n` +
+        `🛡️ Verified Encrypt-then-MAC (decrypt_then_verify):\n` +
+        `   Valid ciphertext accepted: ${data.etm_valid_ok}\n` +
+        `   Tampered ciphertext rejected (None via ct_eq): ${data.etm_forged_rejected}`;
+    }
+
+    document.getElementById("ttp-btn").addEventListener("click", runTwoTimePad);
+    document.getElementById("etm-btn").addEventListener("click", runEtmLab);
+
+    WebAssembly.instantiateStreaming(fetch("./otp_verified.wasm"), {})
+      .catch(() => fetch("./otp_verified.wasm").then((r) => r.arrayBuffer()).then((b) => WebAssembly.instantiate(b, {})))
+      .then(({ instance }) => {
+        wasm = instance.exports;
+        const status = document.getElementById("wasm-status");
+        status.textContent = "WASM Ready (otp_verified.wasm)";
+        status.style.color = "#4ade80";
+        runTwoTimePad();
+        runEtmLab();
+      })
+      .catch((err) => {
+        document.getElementById("wasm-status").textContent = "WASM Load Error";
+        document.getElementById("ttp-out").textContent = String(err);
+      });
+  </script>
+</body>
+</html>
